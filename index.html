@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elliptical HIIT Trainer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .workout-display {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .interval-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .interval-name.work {
+            color: #e74c3c;
+        }
+
+        .interval-name.rest {
+            color: #3498db;
+        }
+
+        .interval-name.warmup {
+            color: #f39c12;
+        }
+
+        .interval-name.cooldown {
+            color: #27ae60;
+        }
+
+        .interval-name.cardio-low {
+            color: #3498db;
+        }
+
+        .interval-name.cardio-moderate {
+            color: #f39c12;
+        }
+
+        .interval-name.cardio-high {
+            color: #e67e22;
+        }
+
+        .timer {
+            font-size: 5em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 20px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress-bar {
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .next-interval {
+            font-size: 1.1em;
+            color: #666;
+            margin-top: 15px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .start-btn {
+            background: #27ae60;
+            color: white;
+        }
+
+        .pause-btn {
+            background: #f39c12;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .presets {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .preset-btn {
+            background: #ecf0f1;
+            color: #2c3e50;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .preset-btn:hover {
+            border-color: #667eea;
+            background: #fff;
+        }
+
+        .preset-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .preset-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .preset-desc {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .custom-settings {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .setting-row:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input[type="number"] {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            text-align: center;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            text-align: center;
+        }
+
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .elliptical-icon {
+            width: 120px;
+            height: 120px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .race-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .race-track {
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+            justify-content: space-around;
+            min-height: 150px;
+            background: linear-gradient(to bottom, #e8f4f8 0%, #c8e6f0 100%);
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .race-track::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: repeating-linear-gradient(
+                90deg,
+                #95a5a6 0px,
+                #95a5a6 30px,
+                #7f8c8d 30px,
+                #7f8c8d 60px
+            );
+            opacity: 0.3;
+        }
+
+        .racer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .racer-label {
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .racer-label.you {
+            color: #667eea;
+        }
+
+        .racer-label.ghost {
+            color: #e74c3c;
+        }
+
+        .racer-icon {
+            width: 60px;
+            height: 60px;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .racer-icon.leading {
+            transform: scale(1.15);
+        }
+
+        .mini-person {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .mini-person-body {
+            width: 18px;
+            height: 24px;
+            background: #2c3e50;
+            border-radius: 9px 9px 0 0;
+            position: relative;
+        }
+
+        .racer-icon.ghost .mini-person-body,
+        .racer-icon.ghost .mini-person-leg,
+        .racer-icon.ghost .mini-person-arm,
+        .racer-icon.ghost .mini-person-head {
+            background: #e74c3c;
+            opacity: 0.7;
+        }
+
+        .mini-person-head {
+            width: 15px;
+            height: 15px;
+            background: #34495e;
+            border-radius: 50%;
+            position: absolute;
+            top: -17px;
+            left: 1.5px;
+        }
+
+        .mini-person-leg {
+            position: absolute;
+            width: 5px;
+            background: #2c3e50;
+            border-radius: 2.5px;
+            transform-origin: top center;
+        }
+
+        .mini-person-leg.left {
+            height: 21px;
+            left: 4px;
+            bottom: -21px;
+            animation: mini-leg-left var(--animation-speed, 0.6s) ease-in-out infinite;
+        }
+
+        .mini-person-leg.right {
+            height: 21px;
+            right: 4px;
+            bottom: -21px;
+            animation: mini-leg-right var(--animation-speed, 0.6s) ease-in-out infinite;
+        }
+
+        .mini-person-arm {
+            position: absolute;
+            width: 4px;
+            height: 18px;
+            background: #2c3e50;
+            border-radius: 2px;
+            transform-origin: top center;
+        }
+
+        .mini-person-arm.left {
+            left: -5px;
+            top: 3px;
+            animation: mini-arm-left var(--animation-speed, 0.6s) ease-in-out infinite;
+        }
+
+        .mini-person-arm.right {
+            right: -5px;
+            top: 3px;
+            animation: mini-arm-right var(--animation-speed, 0.6s) ease-in-out infinite;
+        }
+
+        @keyframes mini-leg-left {
+            0%, 100% { transform: rotate(-25deg); }
+            50% { transform: rotate(25deg); }
+        }
+
+        @keyframes mini-leg-right {
+            0%, 100% { transform: rotate(25deg); }
+            50% { transform: rotate(-25deg); }
+        }
+
+        @keyframes mini-arm-left {
+            0%, 100% { transform: rotate(20deg); }
+            50% { transform: rotate(-20deg); }
+        }
+
+        @keyframes mini-arm-right {
+            0%, 100% { transform: rotate(-20deg); }
+            50% { transform: rotate(20deg); }
+        }
+
+        .racer-icon.work {
+            --animation-speed: 0.4s;
+        }
+
+        .racer-icon.rest {
+            --animation-speed: 1.2s;
+        }
+
+        .racer-icon.moderate {
+            --animation-speed: 0.7s;
+        }
+
+        .racer-progress {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 10px;
+            color: #2c3e50;
+        }
+
+        .race-status {
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .race-status.winning {
+            color: #27ae60;
+            background: #d5f4e6;
+        }
+
+        .race-status.losing {
+            color: #e74c3c;
+            background: #fadbd8;
+        }
+
+        .race-status.tied {
+            color: #f39c12;
+            background: #fef5e7;
+        }
+
+        .challenge-selector {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .challenge-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .challenge-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .challenge-btn:hover {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+
+        .challenge-btn.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .challenge-info {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .elliptical-icon {
+            width: 140px;
+            height: 140px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        /* Machine base and frame */
+        .machine-base {
+            position: absolute;
+            bottom: 10px;
+            left: 20px;
+            right: 20px;
+            height: 8px;
+            background: #34495e;
+            border-radius: 4px;
+        }
+
+        .machine-post {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 40px;
+            background: #34495e;
+            border-radius: 3px;
+        }
+
+        .machine-console {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 15px;
+            background: #2c3e50;
+            border-radius: 3px;
+            border: 2px solid #34495e;
+        }
+
+        /* Pedal arms */
+        .pedal-arm {
+            position: absolute;
+            width: 4px;
+            height: 45px;
+            background: #7f8c8d;
+            border-radius: 2px;
+            bottom: 18px;
+            transform-origin: bottom center;
+        }
+
+        .pedal-arm.left {
+            left: 35px;
+            animation: pedal-left var(--animation-speed, 1s) ease-in-out infinite;
+        }
+
+        .pedal-arm.right {
+            right: 35px;
+            animation: pedal-right var(--animation-speed, 1s) ease-in-out infinite;
+        }
+
+        .pedal {
+            position: absolute;
+            width: 16px;
+            height: 8px;
+            background: #95a5a6;
+            border-radius: 2px;
+            top: -4px;
+            left: -6px;
+        }
+
+        /* Handle arms */
+        .handle-arm {
+            position: absolute;
+            width: 4px;
+            height: 50px;
+            background: #7f8c8d;
+            border-radius: 2px;
+            bottom: 18px;
+            transform-origin: bottom center;
+        }
+
+        .handle-arm.left {
+            left: 30px;
+            animation: handle-left var(--animation-speed, 1s) ease-in-out infinite;
+        }
+
+        .handle-arm.right {
+            right: 30px;
+            animation: handle-right var(--animation-speed, 1s) ease-in-out infinite;
+        }
+
+        .handle {
+            position: absolute;
+            width: 3px;
+            height: 12px;
+            background: #95a5a6;
+            border-radius: 2px;
+            top: -6px;
+            left: 0.5px;
+        }
+
+        /* Person on machine */
+        .person {
+            position: absolute;
+            top: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .person-body {
+            width: 28px;
+            height: 35px;
+            background: #2c3e50;
+            border-radius: 14px 14px 0 0;
+            position: relative;
+        }
+
+        .person-head {
+            width: 22px;
+            height: 22px;
+            background: #34495e;
+            border-radius: 50%;
+            position: absolute;
+            top: -24px;
+            left: 3px;
+        }
+
+        /* Person's legs follow pedals */
+        .person-leg {
+            position: absolute;
+            width: 6px;
+            background: #2c3e50;
+            border-radius: 3px;
+            transform-origin: top center;
+        }
+
+        .person-leg.left {
+            height: 28px;
+            left: 5px;
+            bottom: -28px;
+            animation: person-leg-left var(--animation-speed, 1s) ease-in-out infinite;
+        }
+
+        .person-leg.right {
+            height: 28px;
+            right: 5px;
+            bottom: -28px;
+            animation: person-leg-right var(--animation-speed, 1s) ease-in-out infinite;
+        }
+
+        /* Person's arms follow handles */
+        .person-arm {
+            position: absolute;
+            width: 5px;
+            height: 25px;
+            background: #2c3e50;
+            border-radius: 2.5px;
+            transform-origin: top center;
+        }
+
+        .person-arm.left {
+            left: -7px;
+            top: 8px;
+            animation: person-arm-left var(--animation-speed, 1s) ease-in-out infinite;
+        }
+
+        .person-arm.right {
+            right: -7px;
+            top: 8px;
+            animation: person-arm-right var(--animation-speed, 1s) ease-in-out infinite;
+        }
+
+        /* Pedal animations - elliptical motion */
+        @keyframes pedal-left {
+            0% { transform: rotate(-20deg); }
+            25% { transform: rotate(0deg); }
+            50% { transform: rotate(20deg); }
+            75% { transform: rotate(0deg); }
+            100% { transform: rotate(-20deg); }
+        }
+
+        @keyframes pedal-right {
+            0% { transform: rotate(20deg); }
+            25% { transform: rotate(0deg); }
+            50% { transform: rotate(-20deg); }
+            75% { transform: rotate(0deg); }
+            100% { transform: rotate(20deg); }
+        }
+
+        /* Handle animations - push/pull motion */
+        @keyframes handle-left {
+            0% { transform: rotate(15deg); }
+            50% { transform: rotate(-15deg); }
+            100% { transform: rotate(15deg); }
+        }
+
+        @keyframes handle-right {
+            0% { transform: rotate(-15deg); }
+            50% { transform: rotate(15deg); }
+            100% { transform: rotate(-15deg); }
+        }
+
+        /* Person leg animations */
+        @keyframes person-leg-left {
+            0% { transform: rotate(-15deg); }
+            25% { transform: rotate(-5deg); }
+            50% { transform: rotate(15deg); }
+            75% { transform: rotate(5deg); }
+            100% { transform: rotate(-15deg); }
+        }
+
+        @keyframes person-leg-right {
+            0% { transform: rotate(15deg); }
+            25% { transform: rotate(5deg); }
+            50% { transform: rotate(-15deg); }
+            75% { transform: rotate(-5deg); }
+            100% { transform: rotate(15deg); }
+        }
+
+        /* Person arm animations */
+        @keyframes person-arm-left {
+            0% { transform: rotate(25deg); }
+            50% { transform: rotate(-5deg); }
+            100% { transform: rotate(25deg); }
+        }
+
+        @keyframes person-arm-right {
+            0% { transform: rotate(-5deg); }
+            50% { transform: rotate(25deg); }
+            100% { transform: rotate(-5deg); }
+        }
+
+        .elliptical-icon.work {
+            --animation-speed: 0.4s;
+        }
+
+        .elliptical-icon.rest {
+            --animation-speed: 1.5s;
+        }
+
+        .elliptical-icon.warmup {
+            --animation-speed: 1s;
+        }
+
+        .elliptical-icon.cooldown {
+            --animation-speed: 1.2s;
+        }
+
+        .elliptical-icon.cardio-low {
+            --animation-speed: 0.9s;
+        }
+
+        .elliptical-icon.cardio-moderate {
+            --animation-speed: 0.7s;
+        }
+
+        .elliptical-icon.cardio-high {
+            --animation-speed: 0.5s;
+        }
+
+        .elliptical-icon.paused .person-leg,
+        .elliptical-icon.paused .person-arm,
+        .elliptical-icon.paused .pedal-arm,
+        .elliptical-icon.paused .handle-arm {
+            animation-play-state: paused;
+        }
+
+        .elliptical-icon.incomplete .person {
+            animation: slump 0.5s ease-out forwards;
+        }
+
+        .elliptical-icon.incomplete .person-head {
+            background: #95a5a6;
+        }
+
+        .elliptical-icon.incomplete .person-body,
+        .elliptical-icon.incomplete .person-leg,
+        .elliptical-icon.incomplete .person-arm {
+            background: #95a5a6;
+        }
+
+        @keyframes slump {
+            0% {
+                transform: translateX(-50%) rotate(0deg);
+            }
+            20% {
+                transform: translateX(-50%) rotate(-5deg);
+            }
+            40% {
+                transform: translateX(-50%) rotate(5deg);
+            }
+            60% {
+                transform: translateX(-50%) rotate(-3deg);
+            }
+            80% {
+                transform: translateX(-50%) rotate(3deg);
+            }
+            100% {
+                transform: translateX(-50%) rotate(15deg) translateY(10px);
+            }
+        }
+
+        .elliptical-icon.incomplete .person-leg,
+        .elliptical-icon.incomplete .person-arm {
+            animation: none !important;
+            opacity: 0.6;
+        }
+
+        .elliptical-icon.incomplete .person-leg.left {
+            transform: rotate(-40deg);
+        }
+
+        .elliptical-icon.incomplete .person-leg.right {
+            transform: rotate(40deg);
+        }
+
+        .elliptical-icon.incomplete .person-arm.left {
+            transform: rotate(-50deg);
+        }
+
+        .elliptical-icon.incomplete .person-arm.right {
+            transform: rotate(50deg);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .timer {
+                font-size: 3.5em;
+            }
+
+            .presets {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏃‍♂️ Elliptical HIIT Trainer</h1>
+
+        <div class="challenge-selector">
+            <h3 style="margin-bottom: 10px; color: #2c3e50;">Virtual Challenge</h3>
+            <div class="challenge-options">
+                <button class="challenge-btn" onclick="selectChallenge('none')">No Challenge</button>
+                <button class="challenge-btn active" onclick="selectChallenge('ai')">Race AI</button>
+                <button class="challenge-btn" onclick="selectChallenge('ghost')">Beat Ghost</button>
+            </div>
+            <div class="challenge-info" id="challengeInfo">Race against a virtual AI competitor!</div>
+        </div>
+
+        <div class="race-container" id="raceContainer">
+            <div class="race-track">
+                <div class="racer">
+                    <div class="racer-label you">YOU</div>
+                    <div class="racer-icon work" id="yourRacer">
+                        <div class="mini-person">
+                            <div class="mini-person-head"></div>
+                            <div class="mini-person-body">
+                                <div class="mini-person-arm left"></div>
+                                <div class="mini-person-arm right"></div>
+                            </div>
+                            <div class="mini-person-leg left"></div>
+                            <div class="mini-person-leg right"></div>
+                        </div>
+                    </div>
+                    <div class="racer-progress" id="yourProgress">0%</div>
+                </div>
+                <div class="racer">
+                    <div class="racer-label ghost">AI RACER</div>
+                    <div class="racer-icon ghost work" id="ghostRacer">
+                        <div class="mini-person">
+                            <div class="mini-person-head"></div>
+                            <div class="mini-person-body">
+                                <div class="mini-person-arm left"></div>
+                                <div class="mini-person-arm right"></div>
+                            </div>
+                            <div class="mini-person-leg left"></div>
+                            <div class="mini-person-leg right"></div>
+                        </div>
+                    </div>
+                    <div class="racer-progress" id="ghostProgress">0%</div>
+                </div>
+            </div>
+            <div class="race-status tied" id="raceStatus">Race starts when you begin!</div>
+        </div>
+
+        <div class="workout-display">
+            <div class="interval-name" id="intervalName">Ready to Start</div>
+            
+            <div class="elliptical-icon" id="ellipticalIcon">
+                <!-- Machine structure -->
+                <div class="machine-console"></div>
+                <div class="machine-post"></div>
+                <div class="handle-arm left">
+                    <div class="handle"></div>
+                </div>
+                <div class="handle-arm right">
+                    <div class="handle"></div>
+                </div>
+                <div class="pedal-arm left">
+                    <div class="pedal"></div>
+                </div>
+                <div class="pedal-arm right">
+                    <div class="pedal"></div>
+                </div>
+                <div class="machine-base"></div>
+                
+                <!-- Person on machine -->
+                <div class="person">
+                    <div class="person-head"></div>
+                    <div class="person-body">
+                        <div class="person-arm left"></div>
+                        <div class="person-arm right"></div>
+                    </div>
+                    <div class="person-leg left"></div>
+                    <div class="person-leg right"></div>
+                </div>
+            </div>
+
+            <div class="timer" id="timer">0:00</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="next-interval" id="nextInterval">Select a workout program</div>
+        </div>
+
+        <div class="controls">
+            <button class="start-btn" id="startBtn" onclick="toggleWorkout()">Start</button>
+            <button class="reset-btn" id="resetBtn" onclick="resetWorkout()">Reset</button>
+        </div>
+
+        <div class="presets">
+            <div class="preset-btn" onclick="selectPreset('cardio')">
+                <div class="preset-title">Cardio</div>
+                <div class="preset-desc">Life Fitness - 17 min program</div>
+            </div>
+            <div class="preset-btn active" onclick="selectPreset('tabata')">
+                <div class="preset-title">Tabata</div>
+                <div class="preset-desc">20s work / 10s rest × 8</div>
+            </div>
+            <div class="preset-btn" onclick="selectPreset('classic')">
+                <div class="preset-title">Classic HIIT</div>
+                <div class="preset-desc">30s work / 30s rest × 10</div>
+            </div>
+            <div class="preset-btn" onclick="selectPreset('pyramid')">
+                <div class="preset-title">Pyramid</div>
+                <div class="preset-desc">20/30/40/30/20s intervals</div>
+            </div>
+            <div class="preset-btn" onclick="selectPreset('endurance')">
+                <div class="preset-title">Endurance</div>
+                <div class="preset-desc">60s work / 30s rest × 8</div>
+            </div>
+            <div class="preset-btn" onclick="selectPreset('custom')">
+                <div class="preset-title">Custom</div>
+                <div class="preset-desc">Build your own workout</div>
+            </div>
+        </div>
+
+        <div class="custom-settings" id="customSettings" style="display: none;">
+            <h3 style="margin-bottom: 15px; color: #2c3e50;">Custom Intervals</h3>
+            <div class="setting-row">
+                <label>Work Time (seconds):</label>
+                <input type="number" id="workTime" value="20" min="5" max="300">
+            </div>
+            <div class="setting-row">
+                <label>Rest Time (seconds):</label>
+                <input type="number" id="restTime" value="10" min="5" max="300">
+            </div>
+            <div class="setting-row">
+                <label>Number of Rounds:</label>
+                <input type="number" id="rounds" value="8" min="1" max="50">
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Round</div>
+                <div class="stat-value" id="currentRound">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Total Rounds</div>
+                <div class="stat-value" id="totalRounds">8</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Total Time</div>
+                <div class="stat-value" id="totalTime">4:00</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Lifetime Total</div>
+                <div class="stat-value" id="lifetimeTotal">0 min</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let workoutTimer;
+        let isRunning = false;
+        let currentSeconds = 0;
+        let currentIntervalIndex = 0;
+        let currentProgram = [];
+        let selectedPreset = 'tabata';
+        let workoutStartTime = null;
+        let totalWorkoutSeconds = 0;
+        let challengeMode = 'ai'; // 'none', 'ai', 'ghost'
+        let ghostProgress = 0;
+        let bestWorkoutTime = null;
+
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Challenge functions
+        function selectChallenge(mode) {
+            if (isRunning) {
+                alert('Please stop the current workout before changing challenge mode');
+                return;
+            }
+
+            challengeMode = mode;
+            
+            document.querySelectorAll('.challenge-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            const btn = document.querySelector(`.challenge-btn[onclick="selectChallenge('${mode}')"]`);
+            if (btn) btn.classList.add('active');
+
+            const raceContainer = document.getElementById('raceContainer');
+            const challengeInfo = document.getElementById('challengeInfo');
+            const ghostLabel = document.querySelector('.racer-label.ghost');
+            
+            if (mode === 'none') {
+                raceContainer.style.display = 'none';
+                challengeInfo.textContent = 'Focus on your own workout without distractions';
+            } else if (mode === 'ai') {
+                raceContainer.style.display = 'block';
+                ghostLabel.textContent = 'AI RACER';
+                challengeInfo.textContent = 'Race against a virtual AI competitor!';
+                updateRaceDisplay();
+            } else if (mode === 'ghost') {
+                const ghostTime = getGhostTime();
+                if (ghostTime) {
+                    raceContainer.style.display = 'block';
+                    ghostLabel.textContent = 'YOUR GHOST';
+                    const mins = Math.floor(ghostTime / 60);
+                    const secs = ghostTime % 60;
+                    challengeInfo.textContent = `Beat your best time: ${mins}:${secs.toString().padStart(2, '0')}`;
+                    updateRaceDisplay();
+                } else {
+                    raceContainer.style.display = 'block';
+                    ghostLabel.textContent = 'YOUR GHOST';
+                    challengeInfo.textContent = 'Complete a workout first to create a ghost to race!';
+                    updateRaceDisplay();
+                }
+            }
+        }
+
+        function getGhostTime() {
+            const key = `ghost_${selectedPreset}`;
+            const stored = localStorage.getItem(key);
+            return stored ? parseInt(stored) : null;
+        }
+
+        function saveGhostTime(seconds) {
+            const key = `ghost_${selectedPreset}`;
+            const existing = getGhostTime();
+            
+            // Only save if it's a new best time
+            if (!existing || seconds < existing) {
+                localStorage.setItem(key, seconds.toString());
+                return true; // New record!
+            }
+            return false;
+        }
+
+        function updateRaceDisplay() {
+            if (challengeMode === 'none') return;
+
+            const totalDuration = currentProgram.reduce((sum, i) => sum + i.duration, 0);
+            let yourPercentage = totalDuration > 0 ? (totalWorkoutSeconds / totalDuration) * 100 : 0;
+            
+            // Calculate ghost/AI progress
+            let ghostPercentage = 0;
+            
+            if (challengeMode === 'ai') {
+                // AI racer that's competitive but beatable
+                // AI runs at 95-105% of your pace with some randomness
+                if (isRunning) {
+                    const aiSpeed = 0.97 + (Math.random() * 0.08); // 97-105% speed
+                    ghostProgress += aiSpeed;
+                    ghostPercentage = totalDuration > 0 ? (ghostProgress / totalDuration) * 100 : 0;
+                } else {
+                    ghostProgress = 0;
+                    ghostPercentage = 0;
+                }
+            } else if (challengeMode === 'ghost') {
+                // Ghost racer based on best previous time
+                const ghostTime = getGhostTime();
+                if (ghostTime && totalDuration > 0) {
+                    const ghostSpeed = totalDuration / ghostTime;
+                    ghostPercentage = (totalWorkoutSeconds * ghostSpeed / totalDuration) * 100;
+                } else {
+                    ghostPercentage = 0;
+                }
+            }
+
+            // Cap at 100%
+            yourPercentage = Math.min(yourPercentage, 100);
+            ghostPercentage = Math.min(ghostPercentage, 100);
+
+            // Update progress displays
+            document.getElementById('yourProgress').textContent = Math.floor(yourPercentage) + '%';
+            document.getElementById('ghostProgress').textContent = Math.floor(ghostPercentage) + '%';
+
+            // Update racer icons
+            const yourRacer = document.getElementById('yourRacer');
+            const ghostRacer = document.getElementById('ghostRacer');
+            
+            yourRacer.classList.remove('leading');
+            ghostRacer.classList.remove('leading');
+            
+            if (yourPercentage > ghostPercentage + 2) {
+                yourRacer.classList.add('leading');
+            } else if (ghostPercentage > yourPercentage + 2) {
+                ghostRacer.classList.add('leading');
+            }
+
+            // Update race status
+            const raceStatus = document.getElementById('raceStatus');
+            const diff = Math.abs(yourPercentage - ghostPercentage);
+            
+            if (!isRunning && totalWorkoutSeconds === 0) {
+                raceStatus.textContent = 'Race starts when you begin!';
+                raceStatus.className = 'race-status tied';
+            } else if (diff < 2) {
+                raceStatus.textContent = "Neck and neck! 🔥";
+                raceStatus.className = 'race-status tied';
+            } else if (yourPercentage > ghostPercentage) {
+                const gap = Math.floor(diff);
+                raceStatus.textContent = `You're ahead by ${gap}%! 💪`;
+                raceStatus.className = 'race-status winning';
+            } else {
+                const gap = Math.floor(diff);
+                raceStatus.textContent = `You're behind by ${gap}%! Push harder! 🔥`;
+                raceStatus.className = 'race-status losing';
+            }
+
+            // Update animation speed based on interval type
+            const interval = currentProgram[currentIntervalIndex];
+            if (interval) {
+                if (interval.type === 'work' || interval.type === 'cardio-high') {
+                    yourRacer.className = 'racer-icon work' + (yourRacer.classList.contains('leading') ? ' leading' : '');
+                    if (isRunning) {
+                        ghostRacer.className = 'racer-icon ghost work' + (ghostRacer.classList.contains('leading') ? ' leading' : '');
+                    }
+                } else if (interval.type === 'rest') {
+                    yourRacer.className = 'racer-icon rest' + (yourRacer.classList.contains('leading') ? ' leading' : '');
+                    if (isRunning) {
+                        ghostRacer.className = 'racer-icon ghost rest' + (ghostRacer.classList.contains('leading') ? ' leading' : '');
+                    }
+                } else {
+                    yourRacer.className = 'racer-icon moderate' + (yourRacer.classList.contains('leading') ? ' leading' : '');
+                    if (isRunning) {
+                        ghostRacer.className = 'racer-icon ghost moderate' + (ghostRacer.classList.contains('leading') ? ' leading' : '');
+                    }
+                }
+            }
+        }
+
+        // Lifetime tracking functions
+        function getLifetimeMinutes() {
+            const stored = localStorage.getItem('ellipticalLifetimeMinutes');
+            return stored ? parseInt(stored) : 0;
+        }
+
+        function addLifetimeMinutes(minutes) {
+            const current = getLifetimeMinutes();
+            const newTotal = current + minutes;
+            localStorage.setItem('ellipticalLifetimeMinutes', newTotal.toString());
+            updateLifetimeDisplay();
+        }
+
+        function updateLifetimeDisplay() {
+            const minutes = getLifetimeMinutes();
+            const hours = Math.floor(minutes / 60);
+            const remainingMins = minutes % 60;
+            
+            let display;
+            if (hours > 0) {
+                display = `${hours}h ${remainingMins}m`;
+            } else {
+                display = `${minutes} min`;
+            }
+            
+            document.getElementById('lifetimeTotal').textContent = display;
+        }
+
+        const presets = {
+            cardio: {
+                intervals: [
+                    { type: 'warmup', duration: 180, name: 'Warm Up - Easy Pace' },
+                    { type: 'cardio-moderate', duration: 120, name: 'Push Backwards - Arms Only' },
+                    { type: 'cardio-moderate', duration: 120, name: 'Push Forwards - Arms Only' },
+                    { type: 'cardio-low', duration: 120, name: 'Lower Body Only - Your Pace' },
+                    { type: 'cardio-high', duration: 120, name: 'Go Over 6.0 MPH!' },
+                    { type: 'cardio-moderate', duration: 120, name: 'Reverse Motion - Pedal Backwards' },
+                    { type: 'rest', duration: 120, name: 'Recovery - 2 Minutes' },
+                    { type: 'cooldown', duration: 180, name: 'Cool Down' }
+                ]
+            },
+            tabata: {
+                intervals: [
+                    { type: 'warmup', duration: 30, name: 'Warm Up' },
+                    ...Array(8).fill(null).flatMap(() => [
+                        { type: 'work', duration: 20, name: 'WORK HARD!' },
+                        { type: 'rest', duration: 10, name: 'Rest' }
+                    ]),
+                    { type: 'cooldown', duration: 30, name: 'Cool Down' }
+                ]
+            },
+            classic: {
+                intervals: [
+                    { type: 'warmup', duration: 30, name: 'Warm Up' },
+                    ...Array(10).fill(null).flatMap(() => [
+                        { type: 'work', duration: 30, name: 'PUSH IT!' },
+                        { type: 'rest', duration: 30, name: 'Rest' }
+                    ]),
+                    { type: 'cooldown', duration: 30, name: 'Cool Down' }
+                ]
+            },
+            pyramid: {
+                intervals: [
+                    { type: 'warmup', duration: 30, name: 'Warm Up' },
+                    { type: 'work', duration: 20, name: 'WORK!' },
+                    { type: 'rest', duration: 15, name: 'Rest' },
+                    { type: 'work', duration: 30, name: 'WORK!' },
+                    { type: 'rest', duration: 15, name: 'Rest' },
+                    { type: 'work', duration: 40, name: 'WORK!' },
+                    { type: 'rest', duration: 20, name: 'Rest' },
+                    { type: 'work', duration: 30, name: 'WORK!' },
+                    { type: 'rest', duration: 15, name: 'Rest' },
+                    { type: 'work', duration: 20, name: 'WORK!' },
+                    { type: 'cooldown', duration: 30, name: 'Cool Down' }
+                ]
+            },
+            endurance: {
+                intervals: [
+                    { type: 'warmup', duration: 45, name: 'Warm Up' },
+                    ...Array(8).fill(null).flatMap(() => [
+                        { type: 'work', duration: 60, name: 'STEADY PACE' },
+                        { type: 'rest', duration: 30, name: 'Rest' }
+                    ]),
+                    { type: 'cooldown', duration: 45, name: 'Cool Down' }
+                ]
+            }
+        };
+
+        function playBeep(frequency = 800, duration = 0.15) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function playIntervalChangeSound() {
+            playBeep(1200, 0.2);
+            setTimeout(() => playBeep(1200, 0.2), 200);
+        }
+
+        function playCountdownBeep() {
+            playBeep(600, 0.1);
+        }
+
+        function playDisappointedSound() {
+            // Sad descending tones
+            playBeep(600, 0.2);
+            setTimeout(() => playBeep(500, 0.2), 200);
+            setTimeout(() => playBeep(400, 0.3), 400);
+        }
+
+        function selectPreset(preset) {
+            if (isRunning) {
+                alert('Please stop the current workout before changing programs');
+                return;
+            }
+
+            selectedPreset = preset;
+            
+            // Update button active states
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const customSettings = document.getElementById('customSettings');
+
+            if (preset === 'custom') {
+                // Show custom settings
+                customSettings.style.display = 'block';
+                
+                const presetBtn = document.querySelector(`.preset-btn[onclick="selectPreset('custom')"]`);
+                if (presetBtn) presetBtn.classList.add('active');
+
+                const workTime = parseInt(document.getElementById('workTime').value);
+                const restTime = parseInt(document.getElementById('restTime').value);
+                const rounds = parseInt(document.getElementById('rounds').value);
+
+                currentProgram = [
+                    { type: 'warmup', duration: 30, name: 'Warm Up' },
+                    ...Array(rounds).fill(null).flatMap(() => [
+                        { type: 'work', duration: workTime, name: 'WORK!' },
+                        { type: 'rest', duration: restTime, name: 'Rest' }
+                    ]),
+                    { type: 'cooldown', duration: 30, name: 'Cool Down' }
+                ];
+            } else {
+                // Hide custom settings for preset programs
+                customSettings.style.display = 'none';
+                
+                const presetBtn = document.querySelector(`.preset-btn[onclick="selectPreset('${preset}')"]`);
+                if (presetBtn) presetBtn.classList.add('active');
+                currentProgram = presets[preset].intervals;
+            }
+
+            resetWorkout();
+            updateStats();
+            selectChallenge(challengeMode); // Refresh challenge display
+        }
+
+        function updateStats() {
+            const workIntervals = currentProgram.filter(i => 
+                i.type === 'work' || 
+                i.type === 'cardio-low' || 
+                i.type === 'cardio-moderate' || 
+                i.type === 'cardio-high'
+            ).length;
+            const totalSeconds = currentProgram.reduce((sum, i) => sum + i.duration, 0);
+            
+            document.getElementById('totalRounds').textContent = workIntervals;
+            document.getElementById('totalTime').textContent = formatTime(totalSeconds);
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateDisplay() {
+            const interval = currentProgram[currentIntervalIndex];
+            const timeLeft = interval.duration - currentSeconds;
+            
+            document.getElementById('timer').textContent = formatTime(timeLeft);
+            document.getElementById('intervalName').textContent = interval.name;
+            document.getElementById('intervalName').className = `interval-name ${interval.type}`;
+            
+            // Update elliptical icon animation
+            const icon = document.getElementById('ellipticalIcon');
+            icon.className = `elliptical-icon ${interval.type}`;
+            if (!isRunning) {
+                icon.classList.add('paused');
+            }
+            
+            const progress = (currentSeconds / interval.duration) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            // Update next interval
+            if (currentIntervalIndex < currentProgram.length - 1) {
+                const nextInterval = currentProgram[currentIntervalIndex + 1];
+                document.getElementById('nextInterval').textContent = 
+                    `Next: ${nextInterval.name} (${nextInterval.duration}s)`;
+            } else {
+                document.getElementById('nextInterval').textContent = 'Final interval!';
+            }
+            
+            // Update current round
+            const workIntervalsPassed = currentProgram.slice(0, currentIntervalIndex + 1)
+                .filter(i => i.type === 'work' || 
+                           i.type === 'cardio-low' || 
+                           i.type === 'cardio-moderate' || 
+                           i.type === 'cardio-high').length;
+            document.getElementById('currentRound').textContent = workIntervalsPassed;
+            
+            // Sound cues
+            if (timeLeft <= 3 && timeLeft > 0) {
+                playCountdownBeep();
+            }
+        }
+
+        function toggleWorkout() {
+            if (!isRunning) {
+                startWorkout();
+            } else {
+                pauseWorkout();
+            }
+        }
+
+        function startWorkout() {
+            isRunning = true;
+            
+            // Track workout start time if this is a fresh start
+            if (currentIntervalIndex === 0 && currentSeconds === 0) {
+                workoutStartTime = Date.now();
+                totalWorkoutSeconds = 0;
+            }
+            
+            document.getElementById('startBtn').textContent = 'Pause';
+            document.getElementById('startBtn').className = 'pause-btn';
+            
+            workoutTimer = setInterval(() => {
+                currentSeconds++;
+                totalWorkoutSeconds++;
+                
+                if (currentSeconds >= currentProgram[currentIntervalIndex].duration) {
+                    currentSeconds = 0;
+                    currentIntervalIndex++;
+                    
+                    if (currentIntervalIndex >= currentProgram.length) {
+                        completeWorkout();
+                        return;
+                    }
+                    
+                    playIntervalChangeSound();
+                }
+                
+                updateDisplay();
+                updateRaceDisplay();
+            }, 1000);
+        }
+
+        function pauseWorkout() {
+            isRunning = false;
+            clearInterval(workoutTimer);
+            document.getElementById('startBtn').textContent = 'Resume';
+            document.getElementById('startBtn').className = 'start-btn';
+        }
+
+        function resetWorkout() {
+            const wasIncomplete = isRunning || (currentIntervalIndex > 0 && currentIntervalIndex < currentProgram.length);
+            
+            isRunning = false;
+            clearInterval(workoutTimer);
+            currentSeconds = 0;
+            currentIntervalIndex = 0;
+            workoutStartTime = null;
+            totalWorkoutSeconds = 0;
+            ghostProgress = 0;
+            
+            document.getElementById('startBtn').textContent = 'Start';
+            document.getElementById('startBtn').className = 'start-btn';
+            document.getElementById('timer').textContent = '0:00';
+            document.getElementById('intervalName').textContent = wasIncomplete ? 'Workout Abandoned! 😢' : 'Ready to Start';
+            document.getElementById('intervalName').className = 'interval-name';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('currentRound').textContent = '0';
+            
+            // Reset race display
+            updateRaceDisplay();
+            
+            // Reset icon - show "incomplete" state if workout was abandoned
+            const icon = document.getElementById('ellipticalIcon');
+            if (wasIncomplete) {
+                icon.className = 'elliptical-icon incomplete';
+                playDisappointedSound(); // Play sad sound
+                // Clear incomplete state after 3 seconds
+                setTimeout(() => {
+                    icon.className = 'elliptical-icon paused';
+                    document.getElementById('intervalName').textContent = 'Ready to Start';
+                }, 3000);
+            } else {
+                icon.className = 'elliptical-icon paused';
+            }
+            
+            if (currentProgram.length > 0) {
+                const nextInterval = currentProgram[0];
+                document.getElementById('nextInterval').textContent = 
+                    `First: ${nextInterval.name} (${nextInterval.duration}s)`;
+            } else {
+                document.getElementById('nextInterval').textContent = 'Select a workout program';
+            }
+        }
+
+        function completeWorkout() {
+            isRunning = false;
+            clearInterval(workoutTimer);
+            
+            // Save workout time to lifetime total
+            if (totalWorkoutSeconds > 0) {
+                const minutesCompleted = Math.floor(totalWorkoutSeconds / 60);
+                if (minutesCompleted > 0) {
+                    addLifetimeMinutes(minutesCompleted);
+                }
+
+                // Check if this is a new ghost record
+                if (challengeMode === 'ghost') {
+                    const isNewRecord = saveGhostTime(totalWorkoutSeconds);
+                    if (isNewRecord) {
+                        document.getElementById('intervalName').textContent = '🏆 NEW RECORD! Workout Complete!';
+                    } else {
+                        const ghostTime = getGhostTime();
+                        if (totalWorkoutSeconds < ghostTime) {
+                            document.getElementById('intervalName').textContent = '🎉 Beat Your Ghost!';
+                        } else {
+                            document.getElementById('intervalName').textContent = '👻 Ghost Won This Time!';
+                        }
+                    }
+                } else if (challengeMode === 'ai') {
+                    // Save as potential ghost for future races
+                    saveGhostTime(totalWorkoutSeconds);
+                    
+                    const yourPercent = document.getElementById('yourProgress').textContent;
+                    const ghostPercent = document.getElementById('ghostProgress').textContent;
+                    
+                    if (parseInt(yourPercent) > parseInt(ghostPercent)) {
+                        document.getElementById('intervalName').textContent = '🏆 You Beat the AI!';
+                    } else if (parseInt(yourPercent) < parseInt(ghostPercent)) {
+                        document.getElementById('intervalName').textContent = '🤖 AI Won This Time!';
+                    } else {
+                        document.getElementById('intervalName').textContent = '🤝 Tied with AI!';
+                    }
+                } else {
+                    document.getElementById('intervalName').textContent = '🎉 Workout Complete!';
+                }
+            }
+            
+            document.getElementById('intervalName').className = 'interval-name';
+            document.getElementById('timer').textContent = 'Done!';
+            
+            // Update race display one final time
+            updateRaceDisplay();
+            
+            // Play completion sound
+            playBeep(1000, 0.2);
+            setTimeout(() => playBeep(1200, 0.2), 200);
+            setTimeout(() => playBeep(1400, 0.3), 400);
+            
+            document.getElementById('startBtn').textContent = 'Start';
+            document.getElementById('startBtn').className = 'start-btn';
+        }
+
+        // Initialize
+        selectPreset('cardio');
+        updateLifetimeDisplay();
+        selectChallenge('ai'); // Start with AI challenge
+
+        // Add event listeners for custom settings
+        document.getElementById('workTime').addEventListener('change', () => {
+            if (selectedPreset === 'custom') {
+                selectPreset('custom');
+            }
+        });
+        document.getElementById('restTime').addEventListener('change', () => {
+            if (selectedPreset === 'custom') {
+                selectPreset('custom');
+            }
+        });
+        document.getElementById('rounds').addEventListener('change', () => {
+            if (selectedPreset === 'custom') {
+                selectPreset('custom');
+            }
+        });
+    </script>
+</body>
+</html>
