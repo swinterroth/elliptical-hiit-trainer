@@ -863,6 +863,17 @@
         <h1>🏃‍♂️ Elliptical HIIT Trainer</h1>
 
         <div class="challenge-selector">
+            <h3 style="margin-bottom: 10px; color: #2c3e50;">Workout Duration</h3>
+            <div class="challenge-options" id="durationOptions">
+                <button class="challenge-btn" onclick="selectDuration(5)">5 min</button>
+                <button class="challenge-btn active" onclick="selectDuration(10)">10 min</button>
+                <button class="challenge-btn" onclick="selectDuration(15)">15 min</button>
+                <button class="challenge-btn" onclick="selectDuration(20)">20 min</button>
+                <button class="challenge-btn" onclick="selectDuration(30)">30 min</button>
+            </div>
+        </div>
+
+        <div class="challenge-selector">
             <h3 style="margin-bottom: 10px; color: #2c3e50;">Virtual Challenge</h3>
             <div class="challenge-options">
                 <button class="challenge-btn" onclick="selectChallenge('none')">No Challenge</button>
@@ -956,23 +967,23 @@
         <div class="presets">
             <div class="preset-btn" onclick="selectPreset('cardio')">
                 <div class="preset-title">Cardio</div>
-                <div class="preset-desc">Life Fitness - 17 min program</div>
+                <div class="preset-desc">Varied intensity intervals</div>
             </div>
             <div class="preset-btn active" onclick="selectPreset('tabata')">
                 <div class="preset-title">Tabata</div>
-                <div class="preset-desc">20s work / 10s rest × 8</div>
+                <div class="preset-desc">20s work / 10s rest</div>
             </div>
             <div class="preset-btn" onclick="selectPreset('classic')">
                 <div class="preset-title">Classic HIIT</div>
-                <div class="preset-desc">30s work / 30s rest × 10</div>
+                <div class="preset-desc">30s work / 30s rest</div>
             </div>
             <div class="preset-btn" onclick="selectPreset('pyramid')">
                 <div class="preset-title">Pyramid</div>
-                <div class="preset-desc">20/30/40/30/20s intervals</div>
+                <div class="preset-desc">Scaling work intervals</div>
             </div>
             <div class="preset-btn" onclick="selectPreset('endurance')">
                 <div class="preset-title">Endurance</div>
-                <div class="preset-desc">60s work / 30s rest × 8</div>
+                <div class="preset-desc">60s work / 30s rest</div>
             </div>
             <div class="preset-btn" onclick="selectPreset('custom')">
                 <div class="preset-title">Custom</div>
@@ -1023,6 +1034,7 @@
         let currentIntervalIndex = 0;
         let currentProgram = [];
         let selectedPreset = 'tabata';
+        let selectedDuration = 10; // workout duration in minutes
         let workoutStartTime = null;
         let totalWorkoutSeconds = 0;
         let challengeMode = 'ai'; // 'none', 'ai', 'ghost'
@@ -1030,6 +1042,121 @@
         let bestWorkoutTime = null;
 
         const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Duration selection function
+        function selectDuration(minutes) {
+            if (isRunning) {
+                alert('Please stop the current workout before changing duration');
+                return;
+            }
+
+            selectedDuration = minutes;
+
+            // Update button active states
+            document.querySelectorAll('#durationOptions .challenge-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const btn = document.querySelector(`#durationOptions .challenge-btn[onclick="selectDuration(${minutes})"]`);
+            if (btn) btn.classList.add('active');
+
+            // Regenerate the current preset with new duration
+            selectPreset(selectedPreset);
+        }
+
+        // Generate workout intervals based on preset and duration
+        function generateWorkoutProgram(preset, durationMinutes) {
+            const totalSeconds = durationMinutes * 60;
+            const warmupDuration = Math.min(30, Math.floor(totalSeconds * 0.05));
+            const cooldownDuration = Math.min(30, Math.floor(totalSeconds * 0.05));
+            const mainWorkoutSeconds = totalSeconds - warmupDuration - cooldownDuration;
+
+            if (preset === 'cardio') {
+                // Life Fitness style - varied cardio intervals
+                const segments = [
+                    { type: 'cardio-moderate', name: 'Push Backwards - Arms Only', ratio: 0.15 },
+                    { type: 'cardio-moderate', name: 'Push Forwards - Arms Only', ratio: 0.15 },
+                    { type: 'cardio-low', name: 'Lower Body Only - Your Pace', ratio: 0.15 },
+                    { type: 'cardio-high', name: 'Go Over 6.0 MPH!', ratio: 0.15 },
+                    { type: 'cardio-moderate', name: 'Reverse Motion - Pedal Backwards', ratio: 0.15 },
+                    { type: 'rest', name: 'Recovery', ratio: 0.15 }
+                ];
+
+                const intervals = [{ type: 'warmup', duration: warmupDuration, name: 'Warm Up - Easy Pace' }];
+                segments.forEach(seg => {
+                    intervals.push({
+                        type: seg.type,
+                        duration: Math.floor(mainWorkoutSeconds * seg.ratio),
+                        name: seg.name
+                    });
+                });
+                intervals.push({ type: 'cooldown', duration: cooldownDuration, name: 'Cool Down' });
+                return intervals;
+            }
+
+            if (preset === 'tabata') {
+                // Tabata: 20s work / 10s rest
+                const roundDuration = 30; // 20s work + 10s rest
+                const rounds = Math.max(1, Math.floor(mainWorkoutSeconds / roundDuration));
+
+                const intervals = [{ type: 'warmup', duration: warmupDuration, name: 'Warm Up' }];
+                for (let i = 0; i < rounds; i++) {
+                    intervals.push({ type: 'work', duration: 20, name: 'WORK HARD!' });
+                    intervals.push({ type: 'rest', duration: 10, name: 'Rest' });
+                }
+                intervals.push({ type: 'cooldown', duration: cooldownDuration, name: 'Cool Down' });
+                return intervals;
+            }
+
+            if (preset === 'classic') {
+                // Classic HIIT: 30s work / 30s rest
+                const roundDuration = 60; // 30s work + 30s rest
+                const rounds = Math.max(1, Math.floor(mainWorkoutSeconds / roundDuration));
+
+                const intervals = [{ type: 'warmup', duration: warmupDuration, name: 'Warm Up' }];
+                for (let i = 0; i < rounds; i++) {
+                    intervals.push({ type: 'work', duration: 30, name: 'PUSH IT!' });
+                    intervals.push({ type: 'rest', duration: 30, name: 'Rest' });
+                }
+                intervals.push({ type: 'cooldown', duration: cooldownDuration, name: 'Cool Down' });
+                return intervals;
+            }
+
+            if (preset === 'pyramid') {
+                // Pyramid: scaling work intervals
+                const pyramidPattern = [20, 30, 40, 50, 40, 30, 20]; // work durations
+                const restDuration = 15;
+                const fullCycleSeconds = pyramidPattern.reduce((a, b) => a + b, 0) + (pyramidPattern.length * restDuration);
+
+                // Scale to fit duration
+                const scale = mainWorkoutSeconds / fullCycleSeconds;
+
+                const intervals = [{ type: 'warmup', duration: warmupDuration, name: 'Warm Up' }];
+                pyramidPattern.forEach(workSecs => {
+                    intervals.push({ type: 'work', duration: Math.max(10, Math.round(workSecs * scale)), name: 'WORK!' });
+                    intervals.push({ type: 'rest', duration: Math.max(10, Math.round(restDuration * scale)), name: 'Rest' });
+                });
+                intervals.push({ type: 'cooldown', duration: cooldownDuration, name: 'Cool Down' });
+                return intervals;
+            }
+
+            if (preset === 'endurance') {
+                // Endurance: 60s work / 30s rest
+                const roundDuration = 90; // 60s work + 30s rest
+                const rounds = Math.max(1, Math.floor(mainWorkoutSeconds / roundDuration));
+
+                const intervals = [{ type: 'warmup', duration: warmupDuration, name: 'Warm Up' }];
+                for (let i = 0; i < rounds; i++) {
+                    intervals.push({ type: 'work', duration: 60, name: 'STEADY PACE' });
+                    intervals.push({ type: 'rest', duration: 30, name: 'Rest' });
+                }
+                intervals.push({ type: 'cooldown', duration: cooldownDuration, name: 'Cool Down' });
+                return intervals;
+            }
+
+            // Custom - handled separately
+            return [];
+        }
 
         // Challenge functions
         function selectChallenge(mode) {
@@ -1317,7 +1444,7 @@
             }
 
             selectedPreset = preset;
-            
+
             // Update button active states
             document.querySelectorAll('.preset-btn').forEach(btn => {
                 btn.classList.remove('active');
@@ -1328,29 +1455,34 @@
             if (preset === 'custom') {
                 // Show custom settings
                 customSettings.style.display = 'block';
-                
+
                 const presetBtn = document.querySelector(`.preset-btn[onclick="selectPreset('custom')"]`);
                 if (presetBtn) presetBtn.classList.add('active');
 
                 const workTime = parseInt(document.getElementById('workTime').value);
                 const restTime = parseInt(document.getElementById('restTime').value);
-                const rounds = parseInt(document.getElementById('rounds').value);
+                const totalSeconds = selectedDuration * 60;
+                const warmupDuration = Math.min(30, Math.floor(totalSeconds * 0.05));
+                const cooldownDuration = Math.min(30, Math.floor(totalSeconds * 0.05));
+                const mainWorkoutSeconds = totalSeconds - warmupDuration - cooldownDuration;
+                const roundDuration = workTime + restTime;
+                const rounds = Math.max(1, Math.floor(mainWorkoutSeconds / roundDuration));
 
                 currentProgram = [
-                    { type: 'warmup', duration: 30, name: 'Warm Up' },
+                    { type: 'warmup', duration: warmupDuration, name: 'Warm Up' },
                     ...Array(rounds).fill(null).flatMap(() => [
                         { type: 'work', duration: workTime, name: 'WORK!' },
                         { type: 'rest', duration: restTime, name: 'Rest' }
                     ]),
-                    { type: 'cooldown', duration: 30, name: 'Cool Down' }
+                    { type: 'cooldown', duration: cooldownDuration, name: 'Cool Down' }
                 ];
             } else {
                 // Hide custom settings for preset programs
                 customSettings.style.display = 'none';
-                
+
                 const presetBtn = document.querySelector(`.preset-btn[onclick="selectPreset('${preset}')"]`);
                 if (presetBtn) presetBtn.classList.add('active');
-                currentProgram = presets[preset].intervals;
+                currentProgram = generateWorkoutProgram(preset, selectedDuration);
             }
 
             resetWorkout();
@@ -1570,7 +1702,7 @@
         }
 
         // Initialize
-        selectPreset('cardio');
+        selectPreset('tabata');
         updateLifetimeDisplay();
         selectChallenge('ai'); // Start with AI challenge
 
